@@ -1,0 +1,103 @@
+{# templates/admin/post/form.html.twig #}
+{% extends 'base.html.twig' %}
+{% block body %}
+    <div style="max-width:820px;margin:40px auto;font-family:system-ui">
+        <h1>{{ mode }} un post</h1>
+
+        {{ form_start(form) }}
+        <div style="margin-bottom:16px">
+            {{ form_label(form.title) }}
+            {{ form_widget(form.title, {'attr': {'style': 'width:100%;padding:8px'}}) }}
+            {{ form_errors(form.title) }}
+        </div>
+
+        <div style="display:flex;gap:16px;margin-bottom:16px">
+            <div style="flex:1">
+                {{ form_label(form.type) }}
+                {{ form_widget(form.type, {'attr': {'style': 'width:100%;padding:8px'}}) }}
+            </div>
+            <div style="flex:2">
+                {{ form_label(form.tags) }}
+                {{ form_widget(form.tags, {'attr': {'style': 'width:100%;padding:8px'}}) }}
+            </div>
+        </div>
+
+        <div style="margin-bottom:16px">
+            {{ form_label(form.excerpt) }}
+            {{ form_widget(form.excerpt, {'attr': {'style': 'width:100%;padding:8px'}}) }}
+        </div>
+
+        <div style="margin-bottom:16px">
+            {{ form_label(form.content) }}
+            {{ form_widget(form.content) }}
+            {{ form_errors(form.content) }}
+        </div>
+
+        <div style="margin-bottom:16px">
+            {{ form_label(form.imageFile) }}
+            {{ form_widget(form.imageFile) }}
+            {% if post.coverImage %}
+                <img src="{{ vich_uploader_asset(post, 'imageFile') }}"
+                     style="max-width:200px;margin-top:10px;border-radius:6px">
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom:16px">
+            {{ form_widget(form.published) }} {{ form_label(form.published) }}
+        </div>
+
+        <button style="background:#1F3A5F;color:#fff;padding:10px 20px;border:0;border-radius:6px">
+            Enregistrer
+        </button>
+        <a href="{{ path('admin_post_index') }}" style="margin-left:10px">Annuler</a>
+        {{ form_end(form) }}
+    </div>
+
+    {# TinyMCE #}
+    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        tinymce.init({
+            selector: 'textarea.tinymce',
+            height: 520,
+            menubar: 'edit view insert format table',
+            plugins: 'lists link image table code wordcount autolink media paste',
+            toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link image media table | alignleft aligncenter alignright | code',
+            language: 'fr_FR',
+            branding: false,
+
+            // --- Upload d'images dans le corps ---
+            images_upload_url: '{{ path('admin_editor_upload') }}',
+            automatic_uploads: true,
+            images_reuse_filename: true,
+            // autorise le glisser-déposer et le collage d'images
+            paste_data_images: true,
+            file_picker_types: 'image',
+
+            // handler personnalisé (gestion fine des erreurs + token CSRF optionnel)
+            images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('file', blobInfo.blob(), blobInfo.filename());
+
+                fetch('{{ path('admin_editor_upload') }}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                })
+                    .then(async (res) => {
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            reject({ message: data.error || 'Upload échoué', remove: true });
+                            return;
+                        }
+                        if (!data.location) {
+                            reject({ message: 'Réponse invalide du serveur', remove: true });
+                            return;
+                        }
+                        resolve(data.location);
+                    })
+                    .catch(() => reject({ message: 'Erreur réseau', remove: true }));
+            }),
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% import 'blog/_macros.html.twig' as ui %}
+
+{% block title %}#{{ tag.name }} — DevJournal{% endblock %}
+{% block meta_description %}Tous les contenus taggés {{ tag.name }} sur le carnet de développeur.{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+        <a href="{{ path('app_blog_index') }}" class="reveal inline-flex items-center gap-1 font-mono text-xs text-slate-400 transition hover:text-lime-600 dark:text-slate-500 dark:hover:text-lime-400">
+            <span aria-hidden="true">←</span> cd ~
+        </a>
+
+        <div class="reveal mt-6">
+            <p class="font-mono text-sm text-slate-500 dark:text-slate-400">
+                <span class="text-lime-600 dark:text-lime-400">$</span> grep --tag
+            </p>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
+                <span class="text-slate-400 dark:text-slate-600">#</span>{{ tag.name }}
+            </h1>
+            <p class="mt-2 font-mono text-sm text-slate-500 dark:text-slate-400">
+                <span class="text-slate-400 dark:text-slate-600">// </span>{{ total }} contenu(s) avec ce tag.
+            </p>
+        </div>
+
+        {% if posts|length > 0 %}
+            <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {% for post in posts %}
+                    {{ ui.post_card(post) }}
+                {% endfor %}
+            </div>
+            {{ ui.pagination(currentPage, totalPages, 'app_blog_tag', {slug: tag.slug}) }}
+        {% else %}
+            <p class="mt-10 font-mono text-sm text-slate-500 dark:text-slate-400">// aucun contenu pour ce tag.</p>
+        {% endif %}
+    </section>
+{% endblock %}

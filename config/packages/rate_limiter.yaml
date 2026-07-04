@@ -1,0 +1,40 @@
+framework:
+    rate_limiter:
+        # Limitation pour le formulaire de contact
+        contact_form:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+            # Protection supplémentaire par IP + email
+            # Pour une protection plus stricte, on peut aussi limiter par IP seule
+
+        # Limitation pour la recherche (pour éviter le scraping)
+        search:
+            policy: 'sliding_window'
+            limit: 30
+            interval: '1 minute'
+            # Limite plus souple car c'est une fonctionnalité légitime
+
+        # Limitation pour l'API ou les endpoints sensibles
+        api:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '1 minute'
+
+        # Limitation globale pour les requêtes non authentifiées
+        global:
+            policy: 'fixed_window'
+            limit: 100
+            interval: '1 minute'
+
+        # Limitation spécifique pour le sitemap (éviter le crawler abusif)
+        sitemap:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '1 hour'
+
+        # Limitation pour les commentaires (si vous en avez)
+        comment:
+            policy: 'sliding_window'
+            limit: 3
+            interval: '1 hour'

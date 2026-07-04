@@ -1,0 +1,66 @@
+{# templates/admin/post/index.html.twig #}
+{% extends 'base.html.twig' %}
+{% block body %}
+    <div style="max-width:1050px;margin:40px auto;font-family:system-ui">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+            <h1>Posts</h1>
+            <a href="{{ path('admin_post_new') }}"
+               style="background:#1F3A5F;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">
+                + Nouveau post
+            </a>
+        </div>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div style="background:#e6f4ea;padding:10px;border-radius:6px;margin:10px 0">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <table style="width:100%;border-collapse:collapse;margin-top:20px">
+            <thead>
+            <tr style="text-align:left;border-bottom:2px solid #1F3A5F">
+                <th style="padding:10px">Cover</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Statut</th>
+                <th>Vues</th>
+                <th>Date</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for post in posts %}
+                <tr style="border-bottom:1px solid #eee">
+                    <td style="padding:10px">
+                        {% if post.coverImage %}
+                            <img src="{{ vich_uploader_asset(post, 'imageFile') }}"
+                                 style="width:60px;height:40px;object-fit:cover;border-radius:4px">
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ post.title }}</td>
+                    <td><span style="font-size:13px;color:#555">{{ post.type.name }}</span></td>
+                    <td>
+                        {% if post.published %}
+                            <span style="color:#2e7d32">● Publié</span>
+                        {% else %}
+                            <span style="color:#999">○ Brouillon</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ post.views }}</td>
+                    <td>{{ post.createdAt|date('d/m/Y') }}</td>
+                    <td style="text-align:right;white-space:nowrap">
+                        <a href="{{ path('admin_post_edit', {id: post.id}) }}">Modifier</a>
+                        <form method="post" action="{{ path('admin_post_delete', {id: post.id}) }}"
+                              style="display:inline" onsubmit="return confirm('Supprimer ce post ?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ post.id) }}">
+                            <button style="background:none;border:0;color:#c00;cursor:pointer">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" style="padding:20px;text-align:center;color:#999">Aucun post.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

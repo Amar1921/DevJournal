@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+{% import 'blog/_macros.html.twig' as ui %}
+
+{% set metaDesc = post.excerpt ?? (post.content|striptags|slice(0, 155)|trim ~ '…') %}
+{% set coverUrl = post.coverImage ? absolute_url(asset('uploads/posts/' ~ post.coverImage)) : absolute_url(asset('images/og-image.jpg')) %}
+
+{% block title %}{{ post.title }} — DevJournal{% endblock %}
+{% block meta_description %}{{ metaDesc }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}
+    <meta property="og:image" content="{{ coverUrl }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ post.title }}">
+    <meta property="article:published_time" content="{{ post.publishedAt ? post.publishedAt|date('c') : '' }}">
+    {% if post.updatedAt %}<meta property="article:modified_time" content="{{ post.updatedAt|date('c') }}">{% endif %}
+    {% if post.author %}<meta property="article:author" content="{{ post.author.displayName }}">{% endif %}
+    {% for tag in post.tags %}<meta property="article:tag" content="{{ tag.name }}">{% endfor %}
+{% endblock %}
+
+{% block json_ld %}
+    <script type="application/ld+json">
+    {{ {
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            'headline': post.title,
+            'description': metaDesc,
+            'image': coverUrl,
+            'keywords': post.tags|map(tag => tag.name)|join(', '),
+            'datePublished': post.publishedAt ? post.publishedAt|date('c') : null,
+            'dateModified': post.updatedAt ? post.updatedAt|date('c') : (post.publishedAt ? post.publishedAt|date('c') : null),
+            'author': post.author ? { '@type': 'Person', 'name': post.author.displayName, 'url': 'https://amarsyll.pro' } : null,
+            'publisher': {
+                '@type': 'Organization',
+                'name': 'DevJournal - Amar Syll',
+                'logo': { '@type': 'ImageObject', 'url': absolute_url(asset('favicon-96x96.png')) }
+            },
+            'mainEntityOfPage': { '@type': 'WebPage', '@id': app.request.uri }
+        }|json_encode|raw }}
+    </script>
+
+    <script type="application/ld+json">
+    {{ {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            'itemListElement': [
+                { '@type': 'ListItem', 'position': 1, 'name': 'Accueil', 'item': absolute_url(path('app_blog_index')) },
+                { '@type': 'ListItem', 'position': 2, 'name': post.type.label, 'item': absolute_url(path('app_blog_index', {type: post.type.value})) },
+                { '@type': 'ListItem', 'position': 3, 'name': post.title, 'item': app.request.uri }
+            ]
+        }|json_encode|raw }}
+    </script>
+{% endblock %}
+
+{% block body %}
+    {% set t = post.type.value %}
+    {% set cmd = { 'article': '~/article', 'bug': 'git:bug', 'parcours': 'cd parcours' } %}
+
+    {# barre de progression de lecture #}
+    <div id="reading-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-lime-500 transition-[width] duration-150"></div>
+
+    <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        {# fil d'ariane mono #}
+        <nav class="reveal flex items-center gap-2 font-mono text-xs text-slate-400 dark:text-slate-500" aria-label="Fil d'Ariane">
+            <a href="{{ path('app_blog_index') }}" class="hover:text-lime-600 dark:hover:text-lime-400">~</a>
+            <span>/</span>
+            <a href="{{ path('app_blog_index', {type: t}) }}" class="hover:text-lime-600 dark:hover:text-lime-400">{{ cmd[t] }}</a>
+            <span>/</span>
+            <span class="truncate text-slate-500 dark:text-slate-400">{{ post.slug }}</span>
+        </nav>
+
+        <div class="reveal mt-6 flex items-center gap-3 font-mono text-sm">
+            <span class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 ring-1 ring-inset {{ post.type.badgeClasses }}">
+                {{ post.type.label }}
+            </span>
+            <span class="text-slate-400 dark:text-slate-500">{{ post.publishedAt ? post.publishedAt|date('d.m.Y') : '' }}</span>
+        </div>
+
+        <h1 class="reveal mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-slate-50">
+            {{ post.title }}
+        </h1>
+
+        <div class="reveal mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-100 py-4 font-mono text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            {% if post.author %}
+                <span class="inline-flex items-center gap-2">
+                    <span class="grid h-7 w-7 place-items-center rounded-full bg-lime-100 text-[11px] font-bold text-lime-700 dark:bg-lime-500/20 dark:text-lime-300">
+                        {{ post.author.displayName|slice(0, 1)|upper }}
+                    </span>
+                    {{ post.author.displayName }}
+                </span>
+            {% endif %}
+            <span>⏱ {{ post.readingTime }} min</span>
+            <span>👁 {{ post.views }} vues</span>
+        </div>
+
+        {% if post.coverImage %}
+            <img src="{{ asset('uploads/posts/' ~ post.coverImage) }}" alt="{{ post.title }}"
+                 width="1200" height="630" fetchpriority="high"
+                 class="reveal mt-8 w-full rounded-xl border border-slate-200 dark:border-slate-800">
+        {% endif %}
+
+        <div class="post-content reveal prose prose-slate mt-8 max-w-none dark:prose-invert
+                    prose-headings:scroll-mt-24 prose-headings:font-bold
+                    prose-p:text-justify prose-p:hyphens-auto prose-li:text-justify
+                    prose-a:text-lime-700 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-lime-400
+                    prose-code:rounded prose-code:bg-slate-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:before:content-[''] prose-code:after:content-[''] dark:prose-code:bg-slate-800
+                    prose-pre:rounded-xl prose-pre:border prose-pre:border-slate-800 prose-pre:bg-slate-950 prose-pre:text-left
+                    prose-blockquote:border-l-lime-500 prose-blockquote:not-italic prose-blockquote:text-slate-600 dark:prose-blockquote:text-slate-300
+                    prose-img:rounded-xl">
+            {{ contentHtml|raw }}
+        </div>
+
+        {% if post.tags|length > 0 %}
+            <div class="reveal mt-10 flex flex-wrap gap-2 border-t border-slate-200 pt-8 dark:border-slate-800">
+                {% for tag in post.tags %}
+                    <a href="{{ path('app_blog_tag', {slug: tag.slug}) }}"
+                       class="rounded-md bg-slate-100 px-3 py-1 font-mono text-xs text-slate-600 transition hover:bg-lime-100 hover:text-lime-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-lime-500/20 dark:hover:text-lime-300">
+                        #{{ tag.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </article>
+
+    {% if related|length > 0 %}
+        <section class="mx-auto mt-8 max-w-5xl border-t border-slate-200 px-4 py-12 sm:px-6 dark:border-slate-800">
+            <h2 class="mb-6 font-mono text-sm text-slate-500 dark:text-slate-400">
+                <span class="text-lime-600 dark:text-lime-400">$</span> related --limit 3
+            </h2>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                {% for r in related %}
+                    {{ ui.post_card(r) }}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

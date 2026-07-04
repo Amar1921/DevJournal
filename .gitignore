@@ -1,0 +1,84 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+/.phpunit.result.cache
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+###> node / vite / front-end ###
+/node_modules/
+/public/build/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+###< node / vite / front-end ###
+
+###> vich/uploader-bundle (fichiers uploadés) ###
+/public/uploads/
+/public/media/
+###< vich/uploader-bundle ###
+
+###> symfony/web-profiler-bundle / cache & logs ###
+/var/cache/
+/var/log/
+/var/sessions/
+###< symfony/web-profiler-bundle ###
+
+###> composer ###
+composer.phar
+###< composer ###
+
+###> docker ###
+/docker/data/
+.docker/
+###< docker ###
+
+###> IDE / éditeurs ###
+/.idea/
+/.vscode/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sublime-project
+*.sublime-workspace
+.fleet/
+###< IDE ###
+
+###> OS ###
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+###< OS ###
+
+###> divers ###
+*.log
+*.cache
+*.bak
+*.tmp
+*~
+.env.local.php
+###< divers ###

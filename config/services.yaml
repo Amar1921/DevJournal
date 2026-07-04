@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+    admin_email: 'amar91syll@gmail.com'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # SecurityEventListener avec les tags
+    App\EventListener\SecurityEventListener:
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\LoginFailureEvent, method: onLoginFailure }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\LoginSuccessEvent, method: onLoginSuccess }
+            - { name: kernel.event_listener, event: Symfony\Component\Security\Http\Event\LogoutEvent, method: onLogout }
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest }
+
+    # SecurityController avec injection de l'email admin
+    App\Controller\SecurityController:
+        arguments:
+            $adminEmail: '%admin_email%'
+
+    # SecurityMonitorService avec injection de l'email admin
+    App\Service\SecurityMonitorService:
+        arguments:
+            $adminEmail: '%admin_email%'

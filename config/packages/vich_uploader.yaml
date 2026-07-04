@@ -1,0 +1,14 @@
+# config/packages/vich_uploader.yaml
+# composer require vich/uploader-bundle
+vich_uploader:
+    db_driver: orm
+    metadata:
+        type: attribute
+    mappings:
+        post_images:
+            uri_prefix: /uploads/posts
+            upload_destination: '%kernel.project_dir%/public/uploads/posts'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            # nettoie l'ancien fichier quand on remplace/supprime
+            delete_on_update: true
+            delete_on_remove: true

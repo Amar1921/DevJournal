@@ -1,0 +1,40 @@
+{% block header %}
+    <header class="sticky top-0 z-50 border-b border-slate-200 bg-[#FAFAF8]/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6">
+            <div class="flex h-16 items-center justify-between">
+                <a href="{{ path('app_blog_index') }}" class="flex items-center gap-2 font-mono text-base font-bold tracking-tight">
+                    <span class="grid h-8 w-8 place-items-center rounded-md bg-slate-900 text-sm text-lime-400 dark:bg-lime-500 dark:text-slate-900">$_</span>
+                    <span>{{ siteName }}</span>
+                </a>
+
+                {% set navType = app.request.query.get('type') %}
+                {% set onIndex = app.request.attributes.get('_route') == 'app_blog_index' %}
+                <nav class="hidden items-center gap-1 font-mono text-sm sm:flex" aria-label="Navigation principale">
+                    <a href="{{ path('app_blog_index') }}"
+                       class="rounded-md px-3 py-2 transition {{ onIndex and navType is null ? 'text-lime-600 dark:text-lime-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white' }}">~/accueil</a>
+                    <a href="{{ path('app_blog_index', {type: 'article'}) }}"
+                       class="rounded-md px-3 py-2 transition {{ navType == 'article' ? 'text-lime-600 dark:text-lime-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white' }}">articles</a>
+                    <a href="{{ path('app_blog_index', {type: 'bug'}) }}"
+                       class="rounded-md px-3 py-2 transition {{ navType == 'bug' ? 'text-lime-600 dark:text-lime-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white' }}">bugs</a>
+                    <a href="{{ path('app_blog_index', {type: 'parcours'}) }}"
+                       class="rounded-md px-3 py-2 transition {{ navType == 'parcours' ? 'text-lime-600 dark:text-lime-400' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white' }}">parcours</a>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <a href="https://github.com/Amar1921" target="_blank" rel="noopener noreferrer"
+                       class="hidden items-center gap-1.5 rounded-md bg-slate-900 px-3 py-2 font-mono text-sm font-medium text-lime-300 transition hover:bg-slate-700 sm:inline-flex dark:bg-lime-500 dark:text-slate-900 dark:hover:bg-lime-400">
+                        <span aria-hidden="true">🐙</span> GitHub
+                    </a>
+                </div>
+            </div>
+
+            {# Navigation mobile #}
+            <nav class="-mt-1 flex items-center gap-1.5 overflow-x-auto pb-2 font-mono text-sm sm:hidden" aria-label="Navigation mobile">
+                <a href="{{ path('app_blog_index') }}" class="shrink-0 rounded-md bg-slate-100 px-3 py-1.5 dark:bg-slate-800">~/accueil</a>
+                <a href="{{ path('app_blog_index', {type: 'article'}) }}" class="shrink-0 rounded-md bg-slate-100 px-3 py-1.5 dark:bg-slate-800">articles</a>
+                <a href="{{ path('app_blog_index', {type: 'bug'}) }}" class="shrink-0 rounded-md bg-slate-100 px-3 py-1.5 dark:bg-slate-800">bugs</a>
+                <a href="{{ path('app_blog_index', {type: 'parcours'}) }}" class="shrink-0 rounded-md bg-slate-100 px-3 py-1.5 dark:bg-slate-800">parcours</a>
+            </nav>
+        </div>
+    </header>
+{% endblock %}

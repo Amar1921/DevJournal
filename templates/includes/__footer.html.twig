@@ -1,0 +1,40 @@
+{% block footer %}
+    <footer class="relative z-10 mt-16 border-t border-slate-200 bg-slate-50/70 backdrop-blur dark:border-slate-800 dark:bg-slate-950/70">
+        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+            <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-2 font-mono text-base font-bold">
+                        <span class="grid h-8 w-8 place-items-center rounded-md bg-slate-900 text-sm text-lime-400 dark:bg-lime-500 dark:text-slate-900">$_</span>
+                        <span>{{ siteName }}</span>
+                    </div>
+                    <p class="mt-3 max-w-sm font-mono text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                        <span class="text-slate-400 dark:text-slate-600">// </span>le carnet d'un développeur full-stack : articles, bugs résolus et parcours, autour de Symfony et React.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-mono text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">contenu</h3>
+                    <ul class="mt-4 space-y-2 font-mono text-sm">
+                        <li><a href="{{ path('app_blog_index', {type: 'article'}) }}" class="text-slate-600 transition hover:text-lime-600 dark:text-slate-400 dark:hover:text-lime-400">articles</a></li>
+                        <li><a href="{{ path('app_blog_index', {type: 'bug'}) }}" class="text-slate-600 transition hover:text-lime-600 dark:text-slate-400 dark:hover:text-lime-400">bugs</a></li>
+                        <li><a href="{{ path('app_blog_index', {type: 'parcours'}) }}" class="text-slate-600 transition hover:text-lime-600 dark:text-slate-400 dark:hover:text-lime-400">parcours</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-mono text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">liens</h3>
+                    <ul class="mt-4 space-y-2 font-mono text-sm">
+                        <li><a href="https://amarsyll.pro" target="_blank" rel="noopener noreferrer" class="text-slate-600 transition hover:text-lime-600 dark:text-slate-400 dark:hover:text-lime-400">portfolio</a></li>
+                        <li><a href="https://github.com/Amar1921" target="_blank" rel="noopener noreferrer" class="text-slate-600 transition hover:text-lime-600 dark:text-slate-400 dark:hover:text-lime-400">github</a></li>
+                        <li><a href="{{ path('app_contact') }}" class="text-slate-600 transition hover:text-lime-600 dark:text-slate-400 dark:hover:text-lime-400">contact</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 font-mono text-xs text-slate-500 sm:flex-row dark:border-slate-800 dark:text-slate-400">
+                <p>© {{ "now"|date('Y') }} {{ siteName }} — tous droits réservés.</p>
+                <p>build: Symfony · Tailwind CSS</p>
+            </div>
+        </div>
+    </footer>
+{% endblock %}

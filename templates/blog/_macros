@@ -1,0 +1,94 @@
+{#
+    Macros UI du blog — identite « carnet d'ingenieur / terminal ».
+    Depend de classes utilitaires definies dans base.html.twig (.reveal).
+#}
+
+{% macro post_card(post) %}
+    {% set t = post.type.value %}
+    {% set cmd   = { 'article': '~/article', 'bug': 'git:bug', 'parcours': 'cd parcours' } %}
+    {% set label = { 'article': 'article', 'bug': 'bug', 'parcours': 'parcours' } %}
+    {% set cls   = {
+        'article':  'text-sky-700 dark:text-sky-300',
+        'bug':      'text-rose-700 dark:text-rose-300',
+        'parcours': 'text-lime-700 dark:text-lime-300'
+    } %}
+    {% set dot   = { 'article': 'bg-sky-500', 'bug': 'bg-rose-500', 'parcours': 'bg-lime-500' } %}
+
+    <article class="reveal group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
+
+        {# barre de fenetre terminal — la signature #}
+        <div class="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-lime-400/80"></span>
+            <span class="ml-2 font-mono text-[11px] {{ cls[t] }}">{{ cmd[t] }}</span>
+            <span class="ml-auto font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                {{ post.publishedAt ? post.publishedAt|date('Y.m.d') : '—' }}
+            </span>
+        </div>
+
+        <a href="{{ path('app_blog_show', {slug: post.slug}) }}" class="block focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-500">
+            {% if post.coverImage %}
+                <div class="aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    <img src="{{ asset('uploads/posts/' ~ post.coverImage) }}" alt="{{ post.title }}"
+                         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" loading="lazy">
+                </div>
+            {% endif %}
+        </a>
+
+        <div class="flex flex-1 flex-col p-5">
+            <h2 class="font-bold leading-snug text-slate-900 dark:text-slate-100">
+                <a href="{{ path('app_blog_show', {slug: post.slug}) }}"
+                   class="bg-gradient-to-r from-lime-500 to-lime-500 bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
+                    {{ post.title }}
+                </a>
+            </h2>
+
+            {% if post.excerpt %}
+                <p class="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {{ post.excerpt }}
+                </p>
+            {% endif %}
+
+            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 font-mono text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
+                <span class="inline-flex items-center gap-1">
+                    <span class="h-1.5 w-1.5 rounded-full {{ dot[t] }}"></span>{{ label[t] }}
+                </span>
+                <span class="inline-flex items-center gap-3">
+                    <span>{{ post.readingTime }}min</span>
+                    <span>{{ post.views }} vues</span>
+                </span>
+            </div>
+        </div>
+    </article>
+{% endmacro %}
+
+{% macro pagination(currentPage, totalPages, routeName, params) %}
+    {% if totalPages > 1 %}
+        <nav class="mt-14 flex items-center justify-center gap-1.5 font-mono text-sm" aria-label="Pagination">
+            {% if currentPage > 1 %}
+                <a href="{{ path(routeName, params|merge({page: currentPage - 1})) }}"
+                   class="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-slate-600 transition hover:border-lime-400 hover:text-lime-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-lime-500">
+                    <span aria-hidden="true">←</span> prev
+                </a>
+            {% endif %}
+
+            {% for p in 1..totalPages %}
+                {% if p == currentPage %}
+                    <span aria-current="page"
+                          class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 font-medium text-lime-300 dark:bg-lime-500 dark:text-slate-900">{{ p }}</span>
+                {% else %}
+                    <a href="{{ path(routeName, params|merge({page: p})) }}"
+                       class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-lime-400 hover:text-lime-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-lime-500">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if currentPage < totalPages %}
+                <a href="{{ path(routeName, params|merge({page: currentPage + 1})) }}"
+                   class="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-slate-600 transition hover:border-lime-400 hover:text-lime-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-lime-500">
+                    next <span aria-hidden="true">→</span>
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}

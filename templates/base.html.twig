@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {# ── SITE NAME & TITLE ── #}
+    {% set siteName = 'DevJournal - John Doe' %}
+    {% set siteDescription = 'Articles techniques, retours de bugs et étapes de parcours d\'un développeur full-stack Symfony / React.' %}
+
+    <title>{% block title %}{{ siteName }} — Carnet de développeur{% endblock %}</title>
+
+    {# ── META DESCRIPTION ── #}
+    <meta name="description" content="{% block meta_description %}{{ siteDescription }}{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ app.request.uri }}{% endblock %}">
+
+    {# ── ROBOTS ── #}
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+    <meta name="googlebot" content="{% block googlebot %}index, follow{% endblock %}">
+
+    {# ── OPEN GRAPH ── #}
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="{{ siteName }}">
+    <meta property="og:title" content="{{ block('title') }}">
+    <meta property="og:description" content="{{ block('meta_description') }}">
+    <meta property="og:url" content="{{ app.request.uri }}">
+    <meta property="og:locale" content="fr_FR">
+    {% block og_image %}
+        <meta property="og:image" content="{{ absolute_url(asset('images/og-image.jpg')) }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="{{ siteName }}">
+    {% endblock %}
+
+    {# ── TWITTER CARD ── #}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ block('title') }}">
+    <meta name="twitter:description" content="{{ block('meta_description') }}">
+    <meta name="twitter:image" content="{{ absolute_url(asset('images/og-image.jpg')) }}">
+    <meta name="twitter:creator" content="@amar_syll">
+
+    {# ── STRUCTURED DATA (JSON-LD) ── #}
+    {% block json_ld %}
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "{{ siteName|escape('js') }}",
+            "url": "{{ app.request.schemeAndHttpHost }}",
+            "description": "{{ siteDescription|escape('js') }}",
+            "author": {
+                "@type": "Person",
+                "name": "Amar Syll",
+                "url": "https://amarsyll.pro"
+            },
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "{{ app.request.schemeAndHttpHost }}/?q={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+            }
+        }
+        </script>
+    {% endblock %}
+
+    {# ── PERFORMANCE ── #}
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    {# ── SECURITY ── #}
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+    {# ── FLUX RSS ── #}
+    <link rel="alternate" type="application/rss+xml" title="{{ siteName }} — Flux RSS" href="{{ path('app_blog_rss') }}">
+
+    {# ── FAVICONS ── #}
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Blog AS" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    {# ── POLICE MONO ── #}
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+    {# ── DARK MODE (sans flash) ── #}
+    <script>
+        (function () {
+            try {
+                var s = localStorage.getItem('theme');
+                if (s === 'dark' || (!s && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    {% block stylesheets %}
+        {{ vite_entry_link_tags('app') }}
+    {% endblock %}
+
+
+    {# ── HIGHLIGHT.JS (chargé en différé) ── #}
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+          media="print" onload="this.media='all'">
+
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/sql.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/twig.min.js"></script>
+    <script defer>
+        (function () {
+            function highlightPostCode() {
+                if (!window.hljs) return;
+                // :not([data-highlighted]) évite de re-highlighter un bloc déjà traité
+                // (hljs v11 lève une erreur sinon en cas de double passage)
+                document.querySelectorAll('.post-content pre code:not([data-highlighted])').forEach(function (block) {
+                    window.hljs.highlightElement(block);
+                });
+            }
+
+            function initObserver() {
+                highlightPostCode();
+
+                var postContent = document.querySelector('.post-content');
+                if (!postContent || !('MutationObserver' in window)) return;
+
+                // Re-highlighte automatiquement tout bloc de code injecté après coup :
+                // idiomorph (FrankenPHP hot-reload), une future migration Turbo,
+                // ou tout autre patch du DOM qui ne redéclenche pas DOMContentLoaded.
+                var observer = new MutationObserver(function () {
+                    highlightPostCode();
+                });
+                observer.observe(postContent, { childList: true, subtree: true });
+            }
+
+            document.addEventListener('DOMContentLoaded', initObserver);
+            // Filet de sécurité si une navigation Turbo est ajoutée plus tard
+            document.addEventListener('turbo:load', highlightPostCode);
+            document.addEventListener('turbo:render', highlightPostCode);
+        })();
+    </script>
+
+    {% block javascripts %}
+        {{ vite_entry_script_tags('app') }}
+    {% endblock %}
+
+    {# ── FRANKENPHP HOT RELOAD (dev) ── #}
+    {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+    {% if frankenphpHotReload %}
+        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
+        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+    {% endif %}
+
+</head>
+<body class="flex min-h-screen flex-col bg-[#FAFAF8] text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+
+
+{# ── HEADER ── #}
+{{ include('includes/__navbar.html.twig') }}
+
+{# ── MAIN ── #}
+<main class="flex-1 relative z-10">
+    {% block body %}{% endblock %}
+</main>
+
+{# ── FOOTER ── #}
+{{ include('includes/__footer.html.twig') }}
+
+{# ── SCRIPTS ── #}
+<script>
+    (function () {
+        // Basculer le thème
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var root = document.documentElement;
+                root.classList.toggle('dark');
+                try { localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {}
+            });
+        });
+
+        // Reveal au scroll
+        var els = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+                });
+            }, { threshold: 0.08 });
+            els.forEach(function (el) { io.observe(el); });
+        } else {
+            els.forEach(function (el) { el.classList.add('is-visible'); });
+        }
+
+        // Barre de progression de lecture (page article)
+        var bar = document.getElementById('reading-progress');
+        if (bar) {
+            var onScroll = function () {
+                var h = document.documentElement;
+                var max = h.scrollHeight - h.clientHeight;
+                bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+            };
+            document.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+    })();
+</script>
+</body>
+</html>

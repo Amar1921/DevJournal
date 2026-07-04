@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Mode clair force : on neutralise le variant dark.
+   Les utilitaires dark:* presents dans les templates ne s'activeront jamais,
+   ni via prefers-color-scheme, ni via une classe .dark. */
+@custom-variant dark (&:where(.__never-dark__));
+/* --- BULLES DE FOND --- */
+.bubbles-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.bubble {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    will-change: transform, opacity;
+    animation: floatBubble linear infinite;
+}
+
+.bubble:nth-child(1) { width: 80px; height: 80px; left: 10%; animation-duration: 25s; animation-delay: 0s; background: radial-gradient(circle at 30% 30%, rgba(163, 230, 53, 0.3), rgba(34, 197, 94, 0.1)); }
+.bubble:nth-child(2) { width: 120px; height: 120px; left: 25%; animation-duration: 30s; animation-delay: 3s; background: radial-gradient(circle at 40% 20%, rgba(251, 191, 36, 0.2), rgba(234, 179, 8, 0.08)); }
+.bubble:nth-child(3) { width: 60px; height: 60px; left: 45%; animation-duration: 20s; animation-delay: 1s; background: radial-gradient(circle at 25% 35%, rgba(96, 165, 250, 0.25), rgba(59, 130, 246, 0.08)); }
+.bubble:nth-child(4) { width: 160px; height: 160px; left: 65%; animation-duration: 35s; animation-delay: 5s; background: radial-gradient(circle at 45% 25%, rgba(236, 72, 153, 0.15), rgba(219, 39, 119, 0.05)); }
+.bubble:nth-child(5) { width: 90px; height: 90px; left: 80%; animation-duration: 22s; animation-delay: 2s; background: radial-gradient(circle at 30% 40%, rgba(163, 230, 53, 0.2), rgba(34, 197, 94, 0.06)); }
+.bubble:nth-child(6) { width: 70px; height: 70px; left: 5%; animation-duration: 28s; animation-delay: 4s; background: radial-gradient(circle at 35% 25%, rgba(251, 191, 36, 0.2), rgba(234, 179, 8, 0.06)); }
+.bubble:nth-child(7) { width: 140px; height: 140px; left: 50%; animation-duration: 32s; animation-delay: 6s; background: radial-gradient(circle at 30% 30%, rgba(96, 165, 250, 0.15), rgba(59, 130, 246, 0.05)); }
+.bubble:nth-child(8) { width: 50px; height: 50px; left: 90%; animation-duration: 18s; animation-delay: 0s; background: radial-gradient(circle at 40% 30%, rgba(236, 72, 153, 0.2), rgba(219, 39, 119, 0.06)); }
+.bubble:nth-child(9) { width: 100px; height: 100px; left: 15%; animation-duration: 26s; animation-delay: 7s; background: radial-gradient(circle at 25% 25%, rgba(163, 230, 53, 0.18), rgba(34, 197, 94, 0.05)); }
+.bubble:nth-child(10) { width: 130px; height: 130px; left: 75%; animation-duration: 33s; animation-delay: 2s; background: radial-gradient(circle at 45% 35%, rgba(251, 191, 36, 0.15), rgba(234, 179, 8, 0.04)); }
+.bubble:nth-child(11) { width: 45px; height: 45px; left: 35%; animation-duration: 16s; animation-delay: 5s; background: radial-gradient(circle at 30% 40%, rgba(96, 165, 250, 0.2), rgba(59, 130, 246, 0.06)); }
+.bubble:nth-child(12) { width: 110px; height: 110px; left: 55%; animation-duration: 29s; animation-delay: 1s; background: radial-gradient(circle at 35% 20%, rgba(236, 72, 153, 0.12), rgba(219, 39, 119, 0.04)); }
+
+.dark .bubble {
+    opacity: 0.08;
+}
+
+@keyframes floatBubble {
+    0% {
+        transform: translateY(100vh) scale(0.6);
+        opacity: 0;
+    }
+    10% {
+        opacity: var(--bubble-opacity, 0.15);
+    }
+    90% {
+        opacity: var(--bubble-opacity, 0.15);
+    }
+    100% {
+        transform: translateY(-150vh) scale(1.2);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .bubble:nth-child(1),
+    .bubble:nth-child(3),
+    .bubble:nth-child(5),
+    .bubble:nth-child(6),
+    .bubble:nth-child(8),
+    .bubble:nth-child(11) { display: none; }
+    .bubble { opacity: 0.08 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bubbles-container { display: none; }
+}

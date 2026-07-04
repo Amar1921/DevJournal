@@ -1,0 +1,75 @@
+{# templates/admin/field/markdown_editor.html.twig
+   Editeur Markdown moderne (Toast UI Editor) charge depuis CDN.
+   Autonome : ne depend ni de Vite ni d'AssetMapper. #}
+
+{% if ea.crud.currentPage in ['new', 'edit'] %}
+
+    {# CSS Toast UI (une seule fois par page) #}
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css">
+
+    {# textarea source cache : c'est lui qui est soumis avec le formulaire #}
+    <div class="markdown-editor-wrapper">
+        {{ form_widget(field.formView, { attr: { style: 'display:none' } }) }}
+        <div id="editor-{{ field.uniqueId }}" class="toastui-target"></div>
+    </div>
+
+    <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+    <script>
+        (function () {
+            var mount = document.getElementById('editor-{{ field.uniqueId }}');
+            if (!mount || mount.dataset.ready) return;
+            mount.dataset.ready = '1';
+
+            // le textarea source (rendu par EasyAdmin, cache)
+            var source = mount.closest('.markdown-editor-wrapper').querySelector('textarea');
+
+            function boot() {
+                var editor = new toastui.Editor({
+                    el: mount,
+                    height: '520px',
+                    initialEditType: 'markdown',   // demarre en markdown
+                    previewStyle: 'vertical',      // apercu cote a cote
+                    usageStatistics: false,
+                    initialValue: source.value || '',
+                    language: 'fr',
+                    toolbarItems: [
+                        ['heading', 'bold', 'italic', 'strike'],
+                        ['hr', 'quote'],
+                        ['ul', 'ol', 'task', 'indent', 'outdent'],
+                        ['table', 'image', 'link'],
+                        ['code', 'codeblock'],
+                        ['scrollSync'],
+                    ],
+                });
+
+                // a chaque frappe, on re-synchronise le textarea (=> soumis au form)
+                editor.on('change', function () {
+                    source.value = editor.getMarkdown();
+                });
+                // securite : sync juste avant la soumission
+                var form = source.closest('form');
+                if (form) {
+                    form.addEventListener('submit', function () {
+                        source.value = editor.getMarkdown();
+                    });
+                }
+            }
+
+            // le script CDN peut arriver apres : on attend que toastui existe
+            if (window.toastui && window.toastui.Editor) {
+                boot();
+            } else {
+                var iv = setInterval(function () {
+                    if (window.toastui && window.toastui.Editor) { clearInterval(iv); boot(); }
+                }, 50);
+            }
+        })();
+    </script>
+
+{% elseif ea.crud.currentPage == 'detail' %}
+    {# apercu simple en page detail #}
+    <div class="markdown-detail">{{ field.value|striptags|slice(0, 400) }}{% if field.value|length > 400 %}…{% endif %}</div>
+{% else %}
+    {# index : extrait court #}
+    <span>{{ field.value|striptags|slice(0, 80) }}{% if field.value|length > 80 %}…{% endif %}</span>
+{% endif %}

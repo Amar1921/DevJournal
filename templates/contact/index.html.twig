@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact — {{ parent() }}{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-2xl px-4 py-14 sm:py-20">
+
+        <div class="reveal group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+
+            {# barre de fenetre terminal — identite du blog #}
+            <div class="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-lime-400/80"></span>
+                <span class="ml-2 font-mono text-[11px] text-lime-700 dark:text-lime-300">~/contact --new</span>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <h1 class="font-bold text-2xl text-slate-900 dark:text-slate-100">Me contacter</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    Un projet, une mission freelance, une opportunité à Grenoble ou juste une question technique ?
+                    Écrivez-moi, je réponds généralement sous 24-48h.
+                </p>
+
+                {% for message in app.flashes('success') %}
+                    <div class="mt-6 rounded-lg border border-lime-300 bg-lime-50 px-4 py-3 font-mono text-sm text-lime-800 dark:border-lime-700 dark:bg-lime-950/40 dark:text-lime-300">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                {% for message in app.flashes('error') %}
+                    <div class="mt-6 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 font-mono text-sm text-rose-800 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                {{ form_start(form, {attr: {class: 'mt-8 flex flex-col gap-5'}}) }}
+
+                {# Honeypot : reste invisible et hors du flux de tabulation pour un humain #}
+                <div style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+                    {{ form_widget(form.website) }}
+                </div>
+                {{ form_widget(form.renderedAt) }}
+
+                <div>
+                    {{ form_label(form.name, null, {label_attr: {class: 'mb-1.5 block font-mono text-xs text-slate-500 dark:text-slate-400'}}) }}
+                    {{ form_widget(form.name, {attr: {class: 'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'}}) }}
+                    {{ form_errors(form.name) }}
+                </div>
+
+                <div>
+                    {{ form_label(form.email, null, {label_attr: {class: 'mb-1.5 block font-mono text-xs text-slate-500 dark:text-slate-400'}}) }}
+                    {{ form_widget(form.email, {attr: {class: 'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'}}) }}
+                    {{ form_errors(form.email) }}
+                </div>
+
+                <div>
+                    {{ form_label(form.subject, null, {label_attr: {class: 'mb-1.5 block font-mono text-xs text-slate-500 dark:text-slate-400'}}) }}
+                    {{ form_widget(form.subject, {attr: {class: 'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'}}) }}
+                    {{ form_errors(form.subject) }}
+                </div>
+
+                <div>
+                    {{ form_label(form.message, null, {label_attr: {class: 'mb-1.5 block font-mono text-xs text-slate-500 dark:text-slate-400'}}) }}
+                    {{ form_widget(form.message, {attr: {class: 'w-full resize-y rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'}}) }}
+                    {{ form_errors(form.message) }}
+                </div>
+
+                <button type="submit"
+                        class="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3 font-mono text-sm font-medium text-lime-300 transition hover:bg-slate-800 dark:bg-lime-500 dark:text-slate-900 dark:hover:bg-lime-400">
+                    <span aria-hidden="true">$</span> envoyer le message
+                </button>
+
+                {{ form_end(form) }}
+
+                <p class="mt-6 font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                    Ou directement par email :
+                    <a href="mailto:{{ contact_email|default('amar91syll@gmail.com') }}" class="underline decoration-lime-500 underline-offset-2 hover:text-lime-600 dark:hover:text-lime-400">
+                        {{ contact_email|default('amar91syll@gmail.com') }}
+                    </a>
+                </p>
+            </div>
+        </div>
+
+    </section>
+{% endblock %}

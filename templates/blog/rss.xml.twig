@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>DevJournal - Amar Syll</title>
+        <link>{{ absolute_url(path('app_blog_index')) }}</link>
+        <atom:link href="{{ absolute_url(path('app_blog_rss')) }}" rel="self" type="application/rss+xml" />
+        <description>Articles techniques, retours de bugs et étapes de parcours d'un développeur full-stack Symfony / React.</description>
+        <language>fr-FR</language>
+        {% if posts|length > 0 %}
+            <lastBuildDate>{{ posts[0].publishedAt|date('D, d M Y H:i:s O') }}</lastBuildDate>
+        {% endif %}
+
+        {% for post in posts %}
+            {% set desc = post.excerpt ?? (post.content|striptags|slice(0, 300)|trim ~ '…') %}
+            <item>
+                <title>{{ post.title }}</title>
+                <link>{{ absolute_url(path('app_blog_show', {slug: post.slug})) }}</link>
+                <guid isPermaLink="true">{{ absolute_url(path('app_blog_show', {slug: post.slug})) }}</guid>
+                <pubDate>{{ post.publishedAt|date('D, d M Y H:i:s O') }}</pubDate>
+                <description><![CDATA[{{ desc }}]]></description>
+                {% for tag in post.tags %}
+                    <category>{{ tag.name }}</category>
+                {% endfor %}
+            </item>
+        {% endfor %}
+    </channel>
+</rss>
